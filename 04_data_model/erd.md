@@ -18,8 +18,8 @@ erDiagram
     USER ||--o| TEACHER : "has"
     USER ||--o| PARENT : "has"
 
-    CLASS ||--o{ STUDENT : "includes"
-    CLASS ||--o{ ACTIVITY : "targets"
+    "CLASS" ||--o{ STUDENT : "includes"
+    "CLASS" ||--o{ ACTIVITY : "targets"
     TEACHER ||--o{ ACTIVITY : "creates"
     SUBJECT ||--o{ ACTIVITY : "defines"
 
@@ -54,7 +54,7 @@ erDiagram
         uuid parent_id PK
         uuid user_id FK
     }
-    CLASS {
+    "CLASS" {
         uuid class_id PK
         int grade_number
         string class_letter

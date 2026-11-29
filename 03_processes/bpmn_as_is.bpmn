@@ -1,0 +1,379 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_AsIs" targetNamespace="https://github.com/AlyxLight/school-activities-hub">
+  <bpmn:collaboration id="Collaboration_AsIs">
+    <bpmn:participant id="Participant_Teacher" name="Учитель" processRef="Process_Teacher"/>
+    <bpmn:participant id="Participant_Student" name="Ученик" processRef="Process_Student"/>
+    <bpmn:participant id="Participant_Parent" name="Родитель" processRef="Process_Parent"/>
+    <bpmn:messageFlow id="MessageFlow_01" name="Объявление" sourceRef="T_Announce" targetRef="S_Read"/>
+    <bpmn:messageFlow id="MessageFlow_02" name="Запрос на запись" sourceRef="S_Ask" targetRef="T_Request"/>
+    <bpmn:messageFlow id="MessageFlow_03" name="Подтверждение" sourceRef="T_Confirm" targetRef="S_Wait"/>
+    <bpmn:messageFlow id="MessageFlow_04" name="Отказ" sourceRef="T_Deny" targetRef="S_Wait"/>
+    <bpmn:messageFlow id="MessageFlow_05" name="Информация о занятии" sourceRef="S_TellParent" targetRef="P_Receive"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Teacher" isExecutable="false">
+    <bpmn:startEvent id="T_Start" name="Нужно организовать занятие">
+      <bpmn:outgoing>Flow_01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="T_Prepare" name="Подготовить объявление">
+      <bpmn:incoming>Flow_01</bpmn:incoming>
+      <bpmn:outgoing>Flow_02</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="T_Announce" name="Написать в классный чат">
+      <bpmn:incoming>Flow_02</bpmn:incoming>
+      <bpmn:outgoing>Flow_03</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="T_Request" name="Получить заявку ученика">
+      <bpmn:incoming>Flow_03</bpmn:incoming>
+      <bpmn:outgoing>Flow_04</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:userTask id="T_Check" name="Проверить места вручную">
+      <bpmn:incoming>Flow_04</bpmn:incoming>
+      <bpmn:outgoing>Flow_05</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="T_Places" name="Есть свободное место?">
+      <bpmn:incoming>Flow_05</bpmn:incoming>
+      <bpmn:outgoing>Flow_06</bpmn:outgoing>
+      <bpmn:outgoing>Flow_07</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="T_Add" name="Внести ученика в список">
+      <bpmn:incoming>Flow_06</bpmn:incoming>
+      <bpmn:outgoing>Flow_08</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="T_Confirm" name="Подтвердить в чате">
+      <bpmn:incoming>Flow_08</bpmn:incoming>
+      <bpmn:outgoing>Flow_09</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sendTask id="T_Deny" name="Сообщить об отказе">
+      <bpmn:incoming>Flow_07</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="T_YesEnd" name="Заявка обработана">
+      <bpmn:incoming>Flow_09</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="T_NoEnd" name="Отказ отправлен">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_01" sourceRef="T_Start" targetRef="T_Prepare"/>
+    <bpmn:sequenceFlow id="Flow_02" sourceRef="T_Prepare" targetRef="T_Announce"/>
+    <bpmn:sequenceFlow id="Flow_03" sourceRef="T_Announce" targetRef="T_Request"/>
+    <bpmn:sequenceFlow id="Flow_04" sourceRef="T_Request" targetRef="T_Check"/>
+    <bpmn:sequenceFlow id="Flow_05" sourceRef="T_Check" targetRef="T_Places"/>
+    <bpmn:sequenceFlow id="Flow_06" sourceRef="T_Places" targetRef="T_Add" name="Да"/>
+    <bpmn:sequenceFlow id="Flow_07" sourceRef="T_Places" targetRef="T_Deny" name="Нет"/>
+    <bpmn:sequenceFlow id="Flow_08" sourceRef="T_Add" targetRef="T_Confirm"/>
+    <bpmn:sequenceFlow id="Flow_09" sourceRef="T_Confirm" targetRef="T_YesEnd"/>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="T_Deny" targetRef="T_NoEnd"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Student" isExecutable="false">
+    <bpmn:startEvent id="S_Start" name="Ученик читает чат">
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="S_Read" name="Прочитать объявление">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="S_Want" name="Хочет прийти?">
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="S_NoEnd" name="Не записывается">
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="S_Ask" name="Написать учителю">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:receiveTask id="S_Wait" name="Получить ответ">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+      <bpmn:outgoing>Flow_16</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:exclusiveGateway id="S_Decision" name="Запись подтверждена?">
+      <bpmn:incoming>Flow_16</bpmn:incoming>
+      <bpmn:outgoing>Flow_17</bpmn:outgoing>
+      <bpmn:outgoing>Flow_18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="S_Declined" name="Получен отказ">
+      <bpmn:incoming>Flow_17</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="S_ParentDecision" name="Сообщить родителю?">
+      <bpmn:incoming>Flow_18</bpmn:incoming>
+      <bpmn:outgoing>Flow_19</bpmn:outgoing>
+      <bpmn:outgoing>Flow_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sendTask id="S_TellParent" name="Сообщить родителю">
+      <bpmn:incoming>Flow_19</bpmn:incoming>
+      <bpmn:outgoing>Flow_21</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="S_YesEnd" name="Запись подтверждена">
+      <bpmn:incoming>Flow_21</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="S_NoParent" name="Родитель не уведомлён">
+      <bpmn:incoming>Flow_20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="S_Start" targetRef="S_Read"/>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="S_Read" targetRef="S_Want"/>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="S_Want" targetRef="S_NoEnd" name="Нет"/>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="S_Want" targetRef="S_Ask" name="Да"/>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="S_Ask" targetRef="S_Wait"/>
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="S_Wait" targetRef="S_Decision"/>
+    <bpmn:sequenceFlow id="Flow_17" sourceRef="S_Decision" targetRef="S_Declined" name="Нет"/>
+    <bpmn:sequenceFlow id="Flow_18" sourceRef="S_Decision" targetRef="S_ParentDecision" name="Да"/>
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="S_ParentDecision" targetRef="S_TellParent" name="Да"/>
+    <bpmn:sequenceFlow id="Flow_20" sourceRef="S_ParentDecision" targetRef="S_NoParent" name="Нет"/>
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="S_TellParent" targetRef="S_YesEnd"/>
+  </bpmn:process>
+  <bpmn:process id="Process_Parent" isExecutable="false">
+    <bpmn:startEvent id="P_Start" name="Родитель ожидает информацию">
+      <bpmn:outgoing>Flow_22</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:receiveTask id="P_Receive" name="Получить сообщение ребёнка">
+      <bpmn:incoming>Flow_22</bpmn:incoming>
+      <bpmn:outgoing>Flow_23</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:userTask id="P_Read" name="Узнать о занятии">
+      <bpmn:incoming>Flow_23</bpmn:incoming>
+      <bpmn:outgoing>Flow_24</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="P_End" name="Информация получена">
+      <bpmn:incoming>Flow_24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_22" sourceRef="P_Start" targetRef="P_Receive"/>
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="P_Receive" targetRef="P_Read"/>
+    <bpmn:sequenceFlow id="Flow_24" sourceRef="P_Read" targetRef="P_End"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_AsIs">
+    <bpmndi:BPMNPlane id="BPMNPlane_AsIs" bpmnElement="Collaboration_AsIs">
+      <bpmndi:BPMNShape id="Participant_Teacher_di" bpmnElement="Participant_Teacher" isHorizontal="true">
+        <dc:Bounds x="60" y="70" width="2150" height="290"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Student_di" bpmnElement="Participant_Student" isHorizontal="true">
+        <dc:Bounds x="60" y="390" width="2150" height="300"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Participant_Parent_di" bpmnElement="Participant_Parent" isHorizontal="true">
+        <dc:Bounds x="60" y="720" width="2150" height="175"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_01_di" bpmnElement="Flow_01">
+        <di:waypoint x="190" y="193.0"/>
+        <di:waypoint x="250" y="192.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_02_di" bpmnElement="Flow_02">
+        <di:waypoint x="402" y="192.0"/>
+        <di:waypoint x="450" y="192.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_03_di" bpmnElement="Flow_03">
+        <di:waypoint x="602" y="192.0"/>
+        <di:waypoint x="680" y="192.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_04_di" bpmnElement="Flow_04">
+        <di:waypoint x="832" y="192.0"/>
+        <di:waypoint x="905" y="192.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05_di" bpmnElement="Flow_05">
+        <di:waypoint x="1057" y="192.0"/>
+        <di:waypoint x="1105" y="192.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06_di" bpmnElement="Flow_06">
+        <di:waypoint x="1155" y="192.0"/>
+        <di:waypoint x="1200.0" y="192.0"/>
+        <di:waypoint x="1200.0" y="183.0"/>
+        <di:waypoint x="1245" y="183.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_07_di" bpmnElement="Flow_07">
+        <di:waypoint x="1155" y="192.0"/>
+        <di:waypoint x="1200.0" y="192.0"/>
+        <di:waypoint x="1200.0" y="303.0"/>
+        <di:waypoint x="1245" y="303.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08_di" bpmnElement="Flow_08">
+        <di:waypoint x="1397" y="183.0"/>
+        <di:waypoint x="1460" y="183.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_09_di" bpmnElement="Flow_09">
+        <di:waypoint x="1612" y="183.0"/>
+        <di:waypoint x="1685" y="184.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1397" y="303.0"/>
+        <di:waypoint x="1685" y="302.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="190" y="536.0"/>
+        <di:waypoint x="250" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="402" y="538.0"/>
+        <di:waypoint x="445" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="495" y="538.0"/>
+        <di:waypoint x="537.5" y="538.0"/>
+        <di:waypoint x="537.5" y="633.0"/>
+        <di:waypoint x="580" y="633.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="495" y="538.0"/>
+        <di:waypoint x="595" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="747" y="538.0"/>
+        <di:waypoint x="815" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_16_di" bpmnElement="Flow_16">
+        <di:waypoint x="967" y="538.0"/>
+        <di:waypoint x="1015" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_17_di" bpmnElement="Flow_17">
+        <di:waypoint x="1065" y="538.0"/>
+        <di:waypoint x="1105.0" y="538.0"/>
+        <di:waypoint x="1105.0" y="632.0"/>
+        <di:waypoint x="1145" y="632.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18_di" bpmnElement="Flow_18">
+        <di:waypoint x="1065" y="538.0"/>
+        <di:waypoint x="1190" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_19_di" bpmnElement="Flow_19">
+        <di:waypoint x="1240" y="538.0"/>
+        <di:waypoint x="1400" y="538.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_20_di" bpmnElement="Flow_20">
+        <di:waypoint x="1240" y="538.0"/>
+        <di:waypoint x="1323.5" y="538.0"/>
+        <di:waypoint x="1323.5" y="632.0"/>
+        <di:waypoint x="1407" y="632.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_21_di" bpmnElement="Flow_21">
+        <di:waypoint x="1552" y="538.0"/>
+        <di:waypoint x="1583.5" y="538.0"/>
+        <di:waypoint x="1583.5" y="541.0"/>
+        <di:waypoint x="1615" y="541.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_22_di" bpmnElement="Flow_22">
+        <di:waypoint x="1381" y="810.0"/>
+        <di:waypoint x="1413.0" y="810.0"/>
+        <di:waypoint x="1413.0" y="804.0"/>
+        <di:waypoint x="1445" y="804.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_23_di" bpmnElement="Flow_23">
+        <di:waypoint x="1597" y="804.0"/>
+        <di:waypoint x="1650" y="804.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_24_di" bpmnElement="Flow_24">
+        <di:waypoint x="1802" y="804.0"/>
+        <di:waypoint x="1850" y="806.0"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_01_di" bpmnElement="MessageFlow_01">
+        <di:waypoint x="526.0" y="230"/>
+        <di:waypoint x="526.0" y="365.0"/>
+        <di:waypoint x="326.0" y="365.0"/>
+        <di:waypoint x="326.0" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_02_di" bpmnElement="MessageFlow_02">
+        <di:waypoint x="671.0" y="500"/>
+        <di:waypoint x="671.0" y="365.0"/>
+        <di:waypoint x="756.0" y="365.0"/>
+        <di:waypoint x="756.0" y="230"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_03_di" bpmnElement="MessageFlow_03">
+        <di:waypoint x="1536.0" y="221"/>
+        <di:waypoint x="1536.0" y="360.5"/>
+        <di:waypoint x="891.0" y="360.5"/>
+        <di:waypoint x="891.0" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_04_di" bpmnElement="MessageFlow_04">
+        <di:waypoint x="1321.0" y="341"/>
+        <di:waypoint x="1321.0" y="420.5"/>
+        <di:waypoint x="891.0" y="420.5"/>
+        <di:waypoint x="891.0" y="500"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_05_di" bpmnElement="MessageFlow_05">
+        <di:waypoint x="1476.0" y="576"/>
+        <di:waypoint x="1476.0" y="671.0"/>
+        <di:waypoint x="1521.0" y="671.0"/>
+        <di:waypoint x="1521.0" y="766"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="T_Start_di" bpmnElement="T_Start">
+        <dc:Bounds x="154" y="175" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Prepare_di" bpmnElement="T_Prepare">
+        <dc:Bounds x="250" y="154" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Announce_di" bpmnElement="T_Announce">
+        <dc:Bounds x="450" y="154" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Request_di" bpmnElement="T_Request">
+        <dc:Bounds x="680" y="154" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Check_di" bpmnElement="T_Check">
+        <dc:Bounds x="905" y="154" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Places_di" bpmnElement="T_Places">
+        <dc:Bounds x="1105" y="167" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Add_di" bpmnElement="T_Add">
+        <dc:Bounds x="1245" y="145" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Confirm_di" bpmnElement="T_Confirm">
+        <dc:Bounds x="1460" y="145" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_Deny_di" bpmnElement="T_Deny">
+        <dc:Bounds x="1245" y="265" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_YesEnd_di" bpmnElement="T_YesEnd">
+        <dc:Bounds x="1685" y="166" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="T_NoEnd_di" bpmnElement="T_NoEnd">
+        <dc:Bounds x="1685" y="284" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Start_di" bpmnElement="S_Start">
+        <dc:Bounds x="154" y="518" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Read_di" bpmnElement="S_Read">
+        <dc:Bounds x="250" y="500" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Want_di" bpmnElement="S_Want">
+        <dc:Bounds x="445" y="513" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_NoEnd_di" bpmnElement="S_NoEnd">
+        <dc:Bounds x="580" y="615" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Ask_di" bpmnElement="S_Ask">
+        <dc:Bounds x="595" y="500" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Wait_di" bpmnElement="S_Wait">
+        <dc:Bounds x="815" y="500" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Decision_di" bpmnElement="S_Decision">
+        <dc:Bounds x="1015" y="513" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_Declined_di" bpmnElement="S_Declined">
+        <dc:Bounds x="1145" y="614" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_ParentDecision_di" bpmnElement="S_ParentDecision">
+        <dc:Bounds x="1190" y="513" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_TellParent_di" bpmnElement="S_TellParent">
+        <dc:Bounds x="1400" y="500" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_YesEnd_di" bpmnElement="S_YesEnd">
+        <dc:Bounds x="1615" y="523" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S_NoParent_di" bpmnElement="S_NoParent">
+        <dc:Bounds x="1407" y="614" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Start_di" bpmnElement="P_Start">
+        <dc:Bounds x="1345" y="792" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Receive_di" bpmnElement="P_Receive">
+        <dc:Bounds x="1445" y="766" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_Read_di" bpmnElement="P_Read">
+        <dc:Bounds x="1650" y="766" width="152" height="76"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P_End_di" bpmnElement="P_End">
+        <dc:Bounds x="1850" y="788" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

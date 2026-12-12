@@ -188,8 +188,6 @@ erDiagram
 | `ENROLLMENT` | `active`, `cancelled` | Статусы посещаемости `attended` и `missed` отнесены за пределы MVP. |
 | `NOTIFICATION` | Типы `enrollment_confirmed`, `activity_changed`, `activity_cancelled` | Для внутренних уведомлений достаточно записи о событии и получателе; статусы внешней доставки не требуются. |
 
-В текущем `data_dictionary.md` и OpenAPI ещё встречаются поля и статусы из прежней версии (`password`, `admin`, `draft`, `attended`, `missed`, `sending_status`, `sent_at`). Они будут согласованно пересмотрены на следующих этапах. До этого соответствие документов **не является полным**.
-
 ## 6. Связь с другими артефактами
 
 - [Vision & Scope](../01_vision_and_scope/vision_and_scope.md) — роли и границы MVP.
